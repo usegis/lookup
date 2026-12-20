@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precinct Lookup</title>
+<link rel="icon" href="favicon.ico">
+<meta name="description" content="Find the voting precinct for any California address.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="lookup">
+<main>
+  <div class="panel">
+  <h1>California Precinct Lookup</h1>
+  <p id="address-line" class="print-only"></p>
+  <form>
+    <div class="row">
+      <input id="address" type="text" placeholder="Enter address with zip code" aria-label="Street address" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions" autocomplete="off" autocapitalize="words" required>
+      <button type="submit" disabled>Apply</button>
+      <button type="reset" hidden>Reset</button>
+    </div>
+    <!-- [html-validate-disable-next prefer-native-element -- a select can't follow what's typed] -->
+    <ul id="suggestions" role="listbox" aria-label="Streets that fit" hidden></ul>
+  </form>
+  <div class="answer">
+    <p id="result" role="status"></p>
+    <button id="help" class="pill" type="button" popovertarget="precinct-help" aria-label="What's a precinct?">?</button>
+    <a id="copy" class="pill" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Copy link</span></a>
+    <a id="print" class="pill" href="#" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg><span>Print</span></a>
+    <div id="precinct-help" popover>
+      <h2>What's a precinct?</h2>
+      <p>A precinct is a small area whose voters all get the same ballot. The shaded area on the map is the precinct for the address you entered.</p>
+      <p>The map doesn't mark the address itself, because the address never leaves your browser. To see your ballot or where to vote, ask your county's elections office.</p>
+    </div>
+  </div>
+  </div>
+  <div id="map" role="img" aria-label="Map of the California State Capitol"></div>
+</main>
+<footer>
+  <div class="links">
+    <nav id="county-data" aria-label="County data" hidden>
+      Data: <a id="disclaimer" href="#">disclaimer</a>
+    </nav>
+    <nav aria-label="Project">
+      Code: <a href="https://github.com/usegis/lookup#readme">source</a>,
+      <a href="https://github.com/usegis/lookup/issues/new">feedback</a>,
+      <a href="privacy.html">privacy</a>
+    </nav>
+  </div>
+  <p id="print-note" class="print-only"></p>
+  <p>© 2026 UseGIS.org · code <a href="https://github.com/usegis/lookup/blob/main/LICENSE">MIT</a>, data <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> unless noted</p>
+</footer>
+<script src="main.js"></script>
+<script>StreetRanges.start()</script>
+</body>
+</html>
