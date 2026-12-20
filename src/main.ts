@@ -131,7 +131,6 @@ export function start ({ document, fetch }: Env = globalThis): void {
     fit()
     copy.href = `${location.pathname}#${county}-${number}`
     copyLabel.textContent = 'Copy link'
-    copy.classList.remove('said')
     copy.hidden = Boolean(other)// a link names one precinct, so it would drop the other
     print.hidden = false
   }
@@ -231,10 +230,8 @@ export function start ({ document, fetch }: Env = globalThis): void {
     try {
       await navigator.clipboard.writeText(copy.href)
       copyLabel.textContent = 'Copied'
-      copy.classList.add('said')
     } catch {
       copyLabel.textContent = 'Press and hold to copy'
-      copy.classList.add('said')
     }
   })
   // A printout names the address as plain text, and says when, from where, and whose data it is.

@@ -705,19 +705,11 @@ describe('start', () => {
       expect(copy().textContent).toBe('Copied')
     })
 
-    it('shows what it says, even where the label is just an icon', () => {
-      expect(copy().classList.contains('said')).toBe(true)
-    })
-
     context('when the browser refuses', () => {
       beforeEach(() => { writeText.mockRejectedValue(new Error('denied')) })
 
       it('suggests copying by hand', () => {
         expect(copy().textContent).toBe('Press and hold to copy')
-      })
-
-      it('shows the suggestion, even where the label is just an icon', () => {
-        expect(copy().classList.contains('said')).toBe(true)
       })
     })
   })

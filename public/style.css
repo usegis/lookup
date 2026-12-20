@@ -27,8 +27,8 @@ main:has(#map.precinct) #help { display: inline-flex; }
 #precinct-help::backdrop { background: rgb(0 0 0 / 20%); }
 /* Phones print from the browser's own Share menu, and the pill would wrap onto its own line. */
 @media (max-width: 600px) { #print { display: none; } }
-/* On a phone, Copy link is just its icon until it says Copied, so the answer, its (?) and the link share one line. */
-@media screen and (max-width: 600px) { #copy:not(.said) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } #copy:not(.said) { padding: 3px 7px; } }
+/* On a phone, the answer wraps beside its (?) and Copy link instead of pushing them to a line of their own. */
+@media screen and (max-width: 600px) { .answer { flex-wrap: nowrap; } #result { flex: 1; min-width: 0; } }
 #map { aspect-ratio: 4 / 3; background: #f6f5f5; border-radius: 8px; margin-bottom: 16px; }
 #map .leaflet-veil-pane, #map .leaflet-boost-pane { mix-blend-mode: saturation; }
 /* One line of credits, like Esri's own Leaflet plugin; a tap shows them all. */
