@@ -27,8 +27,6 @@ main:has(#map.precinct) #help { display: inline-flex; }
 #precinct-help::backdrop { background: rgb(0 0 0 / 20%); }
 /* Phones print from the browser's own Share menu, and the pill would wrap onto its own line. */
 @media (max-width: 600px) { #print { display: none; } }
-/* On a phone, an answer with Copy link stays one line, cut off with an ellipsis; one naming two precincts has no Copy link and wraps whole. */
-@media screen and (max-width: 600px) { .answer:has(#copy:not([hidden])) { flex-wrap: nowrap; } .answer:has(#copy:not([hidden])) #result { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
 #map { aspect-ratio: 4 / 3; background: #f6f5f5; border-radius: 8px; margin-bottom: 16px; }
 #map .leaflet-veil-pane, #map .leaflet-boost-pane { mix-blend-mode: saturation; }
 /* One line of credits, like Esri's own Leaflet plugin; a tap shows them all. */
