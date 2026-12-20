@@ -20,15 +20,15 @@ button:disabled { opacity: .45; cursor: default; }
 .pill[hidden] { display: none; }
 .pill svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 /* The (?) shows only beside a precinct, and opens a card over the map. */
-#help { display: none; width: 22px; height: 22px; margin-left: -4px; padding: 0; justify-content: center; font-weight: 600; }
+#help { display: none; width: 22px; height: 22px; padding: 0; justify-content: center; font-weight: 600; }
 main:has(#map.precinct) #help { display: inline-flex; }
 #precinct-help { max-width: min(360px, calc(100% - 48px)); margin: auto; padding: 4px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--text); box-shadow: 0 2px 12px rgb(0 0 0 / 30%); font-size: 15px; }
 #precinct-help h2 { margin-top: 12px; font-size: 17px; }
 #precinct-help::backdrop { background: rgb(0 0 0 / 20%); }
 /* Phones print from the browser's own Share menu, and the pill would wrap onto its own line. */
 @media (max-width: 600px) { #print { display: none; } }
-/* On a phone, the answer wraps beside its (?) and Copy link instead of pushing them to a line of their own. */
-@media screen and (max-width: 600px) { .answer { flex-wrap: nowrap; } #result { flex: 1; min-width: 0; } }
+/* On a phone, an answer with Copy link stays one line, cut off with an ellipsis; one naming two precincts has no Copy link and wraps whole. */
+@media screen and (max-width: 600px) { .answer:has(#copy:not([hidden])) { flex-wrap: nowrap; } .answer:has(#copy:not([hidden])) #result { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
 #map { aspect-ratio: 4 / 3; background: #f6f5f5; border-radius: 8px; margin-bottom: 16px; }
 #map .leaflet-veil-pane, #map .leaflet-boost-pane { mix-blend-mode: saturation; }
 /* One line of credits, like Esri's own Leaflet plugin; a tap shows them all. */
