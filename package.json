@@ -11,7 +11,7 @@
     "check": "eslint . && tsc --noEmit && html-validate public/ && vitest run --coverage --reporter=dot && vite build && git diff --exit-code public/main.js"
   },
   "dependencies": {
-    "precinct-lookup": "^0.6.0"
+    "precinct-lookup": "^0.6.1"
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.16",
