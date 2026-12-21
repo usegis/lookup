@@ -31,9 +31,14 @@ jobs:
       - run: npm run check
       - name: Add the newest county files
         run: |
-          curl -fsSL -o ca-all.zip https://github.com/usegis/data/releases/latest/download/ca-all.zip
-          unzip -q ca-all.zip
+          for state in ca nv az; do
+            curl -fsSL -o $state-all.zip https://github.com/usegis/data/releases/latest/download/$state-all.zip
+            unzip -q $state-all.zip
+          done
           mv ca/counties public/counties
+          mkdir -p public/nv public/az
+          mv nv/counties public/nv/counties
+          mv az/counties public/az/counties
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
