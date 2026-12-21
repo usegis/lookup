@@ -55,6 +55,18 @@ describe('showDisclaimer', () => {
     })
   })
 
+  context('from a precinct that names the home state', () => {
+    beforeEach(() => { history.replaceState(null, '', '/disclaimer.html#ca-41-44007') })
+
+    it("shows the county's notice from the home state's folder", () => {
+      expect(fetchFile).toHaveBeenCalledWith('counties/41/DISCLAIMER.txt')
+    })
+
+    it('returns to the precinct', () => {
+      expect(back().getAttribute('href')).toBe('./#ca-41-44007')
+    })
+  })
+
   context("from another state's precinct", () => {
     beforeEach(() => {
       files['nv/counties/031/DISCLAIMER.txt'] = 'A demo county.'

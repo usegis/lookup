@@ -199,7 +199,7 @@ describe('start', () => {
     })
 
     it("links to the county's data disclaimer", () => {
-      expect(document.querySelector('#disclaimer')!.getAttribute('href')).toBe('disclaimer.html#43-7904')
+      expect(document.querySelector('#disclaimer')!.getAttribute('href')).toBe('disclaimer.html#ca-43-7904')
     })
 
     it('shows the data links', () => {
@@ -589,7 +589,7 @@ describe('start', () => {
 
       it('notes the date, the site and the county disclaimer', () => {
         expect(document.getElementById('print-note')!.textContent).toMatch(
-          /^Printed \d{4}-\d\d-\d\d from \S+ · County data and disclaimer: \S+\/disclaimer\.html#43-7904 · Precincts change/)
+          /^Printed \d{4}-\d\d-\d\d from \S+ · County data and disclaimer: \S+\/disclaimer\.html#ca-43-7904 · Precincts change/)
       })
 
       context('from a precinct link', () => {
@@ -672,7 +672,7 @@ describe('start', () => {
     })
 
     it('offers a link to the precinct, without the address', () => {
-      expect(copy().getAttribute('href')).toBe('/#43-7904')
+      expect(copy().getAttribute('href')).toBe('/#ca-43-7904')
     })
 
     it('shows the link', () => {
@@ -746,7 +746,7 @@ describe('start', () => {
     })
 
     it('copies the whole URL', () => {
-      expect(writeText).toHaveBeenCalledWith(`${location.origin}/#43-7904`)
+      expect(writeText).toHaveBeenCalledWith(`${location.origin}/#ca-43-7904`)
     })
 
     it('says so', () => {
@@ -820,6 +820,17 @@ describe('start', () => {
 
     it('shows no precinct on the map', () => {
       expect(map().classList).not.toContain('precinct')
+    })
+  })
+
+  context('when the page opens with a link that names the home state', () => {
+    beforeEach(() => {
+      typed = ''
+      history.replaceState(null, '', '/#ca-43-7904')
+    })
+
+    it('shows the precinct', () => {
+      expect(result()).toBe('7904: Santa Clara County')
     })
   })
 
