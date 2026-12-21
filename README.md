@@ -5,6 +5,11 @@ California address at [lookup.usegis.org](https://lookup.usegis.org/) to see its
 address never leaves the browser. Two demo counties from other states answer too: Washoe County, Nevada, and Yuma
 County, Arizona.
 
+<p>
+  <img align="top" src="docs/41-46126.png" alt="Redwood City City Hall in San Mateo County precinct 46126" width="49%">
+  <img align="top" src="docs/43-7461.png" alt="San Jose City Hall in Santa Clara County precinct 7461" width="49%">
+</p>
+
 ## How it fits together
 
 | Piece | What it does |
