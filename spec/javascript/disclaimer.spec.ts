@@ -55,6 +55,32 @@ describe('showDisclaimer', () => {
     })
   })
 
+  context("from another state's precinct", () => {
+    beforeEach(() => {
+      files['nv/counties/031/DISCLAIMER.txt'] = 'A demo county.'
+      history.replaceState(null, '', '/disclaimer.html#nv-031-8110')
+    })
+
+    it("shows that state's county notice", () => {
+      expect(text().textContent).toBe('A demo county.')
+    })
+
+    it('returns to the precinct', () => {
+      expect(back().getAttribute('href')).toBe('./#nv-031-8110')
+    })
+  })
+
+  context("from another state's county alone", () => {
+    beforeEach(() => {
+      files['nv/counties/031/DISCLAIMER.txt'] = 'A demo county.'
+      history.replaceState(null, '', '/disclaimer.html#nv-031')
+    })
+
+    it('returns to the lookup', () => {
+      expect(back().getAttribute('href')).toBe('./')
+    })
+  })
+
   context('from a hyphenated precinct', () => {
     beforeEach(() => { history.replaceState(null, '', '/disclaimer.html#41-10-0512') })
 

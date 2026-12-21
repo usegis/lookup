@@ -2,26 +2,36 @@
 
 A sample app built on the [precinct-lookup](https://www.npmjs.com/package/precinct-lookup) npm package. Type a
 California address at [lookup.usegis.org](https://lookup.usegis.org/) to see its voting precinct on a map. The
-address never leaves the browser.
+address never leaves the browser. Two demo counties from other states answer too: Washoe County, Nevada, and Yuma
+County, Arizona.
+
+<p>
+  <img align="top" src="docs/41-46126.png" alt="Redwood City City Hall in San Mateo County precinct 46126" width="49%">
+  <img align="top" src="docs/43-7461.png" alt="San Jose City Hall in Santa Clara County precinct 7461" width="49%">
+</p>
 
 ## How it fits together
 
 | Piece | What it does |
 | --- | --- |
 | [precinct-lookup](https://github.com/usegis/precinct-lookup) | The npm package. It reads an address, finds its street range and answers with the precinct and its outline. |
-| [usegis/data](https://github.com/usegis/data) | Street ranges and precinct outlines for all 58 California counties, with each release offering a zip per county. |
-| This repo | The page: a search box, the answer and a map. Each deploy adds the newest files from usegis/data under `counties/`. |
+| [usegis/data](https://github.com/usegis/data) | Street ranges and precinct outlines for all 58 California counties and the two demo counties, with each release offering a zip per county. |
+| This repo | The page: a search box, the answer and a map. Each deploy adds the newest files from usegis/data: California's under `counties/`, and the other states' under `nv/counties/` and `az/counties/`. |
 
 ## Use your own data
 
-The page reads the files in `counties/`, next to `index.html`. To run a copy for your own county:
+The page reads California's files in `counties/`, next to `index.html`, and each other state's in its own folder,
+such as `nv/counties/`. California is the home state, so its links stay short, like `#41-44007`, while another state's
+start with the state, like `#nv-031-8110`. `HOME` and `STATES` at the top of `src/main.ts` set both. To run a copy for
+your own county:
 
 1. Copy this repo.
 2. In `.github/workflows/pages.yml`, change the step that adds the county files: download just your county's zip,
    such as `ca-41.zip` for San Mateo, or copy in files you build yourself in the same layout. The
    [usegis/data README](https://github.com/usegis/data#readme) describes the files and how to make ranges from a list
    of addresses.
-3. Publish `public/` with its `counties/` folder on any static host.
+3. Set `HOME` and `STATES` in `src/main.ts` to your state alone, so the page doesn't ask for files it doesn't have.
+4. Publish `public/` with its `counties/` folder on any static host.
 
 To show more with each precinct, such as its districts or polling place, add it where `src/main.ts` shows the
 answer.
@@ -30,7 +40,8 @@ answer.
 
 `make check` lints, type-checks, runs the specs at 100% coverage and confirms `public/main.js` is built from `src/`.
 To try the page locally, unpack `ca-all.zip` from a [usegis/data release](https://github.com/usegis/data/releases),
-move its `ca/counties` folder to `public/counties`, and serve `public/`:
+move its `ca/counties` folder to `public/counties`, and serve `public/`. For Nevada and Arizona, do the same with
+`nv-all.zip` and `az-all.zip`, moving their folders to `public/nv/counties` and `public/az/counties`:
 
 ```bash
 python3 -m http.server --directory public

@@ -1,7 +1,7 @@
 export type DisclaimerEnv = Pick<typeof globalThis, 'document' | 'fetch'>
 
-// disclaimer.html#41-44007 shows San Mateo's notice and returns to that precinct; #41 shows the notice alone.
-const HASH = /^#(\d\d)(?:-[0-9A-Z.-]+)?$/i
+// disclaimer.html#41-44007 shows San Mateo's notice and returns to that precinct; #41 shows the notice alone; #nv-031 is Washoe's.
+const HASH = /^#(?:([a-z]{2})-)?(\d{2,3})(-[0-9A-Z.-]+)?$/i
 const HEADING = /^[A-Z][A-Z ]*$/
 const URL_TEXT = /(https?:\/\/\S+)/
 
@@ -26,9 +26,9 @@ export async function showDisclaimer ({ document, fetch }: DisclaimerEnv = globa
     body.append(paragraph(document, 'Pick a precinct in the lookup to see its county\'s data notice.'))
     return
   }
-  const county = match[1]
-  const file = `counties/${county}/DISCLAIMER.txt`
-  back.href = `./${location.hash.includes('-') ? location.hash : ''}`
+  const state = match[1]?.toLowerCase()
+  const file = `${state ? `${state}/` : ''}counties/${match[2]}/DISCLAIMER.txt`
+  back.href = `./${match[3] ? location.hash : ''}`
   try {
     const reply = await fetch(file)
     if (!reply.ok) throw new Error(`${reply.status} ${file}`)

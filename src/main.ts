@@ -1,14 +1,16 @@
 import * as L from 'leaflet'
 import leafletStyle from 'leaflet/dist/leaflet.css?inline'
 import type { Feature, Polygon, Position } from 'geojson'
-import { lookup, lookupLink, suggest } from 'precinct-lookup'
+import { lookup, lookupLink, parseLink, statesSource, suggest } from 'precinct-lookup'
 import type { Found, Shapes, Source } from 'precinct-lookup'
 
 export * from './disclaimer.ts'
 export type Env = Pick<typeof globalThis, 'document' | 'fetch'>
 
-// A link to a precinct, like 41-44007, 07-RICH101 or 42-10-0512: county and number.
-const LINK = /^(\d\d)-0*([0-9A-Z][0-9A-Z.-]*)$/i
+// California's files are at counties/, as they always were; each other state's are in its own folder, like nv/counties/.
+const HOME = 'ca'
+const STATES = ['ca', 'nv', 'az']
+const folder = (state: string) => state === HOME ? 'counties' : `${state}/counties`
 
 const NO_SHAPES: Shapes = { type: 'FeatureCollection', features: [] }
 const TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'
@@ -70,7 +72,7 @@ export function start ({ document, fetch }: Env = globalThis): void {
     renderers[pane] ??= L.svg({ pane, padding: WIDE })
     return { pane, renderer: renderers[pane] }
   }
-  const load = (path: string) => fetch(`counties/${path}.json`).then((reply) => {
+  const load = (path: string) => fetch(`${path}.json`).then((reply) => {
     if (!reply.ok) throw new Error(`${reply.status} ${path}`)
     return reply.json()
   })
@@ -83,13 +85,18 @@ export function start ({ document, fetch }: Env = globalThis): void {
     return file
   }
   // A county with no shapes is not a failure.
-  const getShapes = <T>(path: string, none: T): Promise<T> => fetch(`counties/${path}.json`).then((reply) => reply.ok ? reply.json() : none)
-  const source: Source = {
-    index: () => get('index'),
-    file: (county, zip) => get(`${county}/streets/${zip}`),
-    mapIndex: (county) => getShapes(`${county}/shapes/index`, {}),
-    maps: (county, zip) => getShapes(`${county}/shapes/${zip}`, NO_SHAPES).catch(() => NO_SHAPES)
+  const getShapes = <T>(path: string, none: T): Promise<T> => fetch(`${path}.json`).then((reply) => reply.ok ? reply.json() : none)
+  const stateSource = (state: string): Source => {
+    const files = folder(state)
+    return {
+      // Another state's files missing leaves California's lookup working.
+      index: () => state === HOME ? get(`${files}/index`) : get(`${files}/index`).catch(() => ({})),
+      file: (county, zip) => get(`${files}/${county}/streets/${zip}`),
+      mapIndex: (county) => getShapes(`${files}/${county}/shapes/index`, {}),
+      maps: (county, zip) => getShapes(`${files}/${county}/shapes/${zip}`, NO_SHAPES).catch(() => NO_SHAPES)
+    }
   }
+  const source = statesSource(Object.fromEntries(STATES.map((state) => [state, stateSource(state)])), HOME)
   const [leaflet, tiles] = precinctMap(map)
   const clearHash = () => history.replaceState(null, '', location.pathname + location.search)
   const hideMap = () => {
@@ -185,16 +192,16 @@ export function start ({ document, fetch }: Env = globalThis): void {
     hideSuggestions()
     const run = ++latest
     const typed = input.value.trim()
-    const link = typed.match(LINK)
+    const link = parseLink(typed)
     result.textContent = ''
     hideMap()
     try {
-      const answer = await (link ? lookupLink(link[1], link[2].toUpperCase(), source) : lookup(typed, source))
+      const answer = await (link ? lookupLink(link.county, link.number, source) : lookup(typed, source))
       if (run !== latest) return
       result.textContent = answer.text
       if (answer.found) {
         if (link) {
-          input.value = `${link[1]}-${link[2].toUpperCase()}`
+          input.value = `${link.county}-${link.number}`
           history.replaceState(null, '', `#${input.value}`)
         }
         applied = input.value.trim()
@@ -236,7 +243,7 @@ export function start ({ document, fetch }: Env = globalThis): void {
   })
   // A printout names the address as plain text, and says when, from where, and whose data it is.
   const notePrint = () => {
-    addressLine.textContent = LINK.test(applied) ? '' : applied
+    addressLine.textContent = parseLink(applied) ? '' : applied
     printNote.textContent = `Printed ${new Date().toLocaleDateString('en-CA')} from ${location.host} · County data and disclaimer: ` +
       `${location.host}/disclaimer.html#${shownPrecinct} · Precincts change between elections; confirm with the county elections office.`
   }
@@ -263,7 +270,7 @@ export function start ({ document, fetch }: Env = globalThis): void {
   })
   const openHash = () => {
     const id = location.hash.slice(1)
-    if (!LINK.test(id)) return
+    if (!parseLink(id)) return
     input.value = id
     form.requestSubmit()
   }

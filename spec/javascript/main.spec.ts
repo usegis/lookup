@@ -43,6 +43,7 @@ const indexOf = (paths: string[]): Index => Object.fromEntries(Object.keys(NAMES
 const shape = (id: string) => ({ type: 'Feature' as const, id, properties: {}, geometry: { type: 'Polygon' as const, coordinates: [[[-121.8, 37.3], [-121.79, 37.3], [-121.79, 37.31], [-121.8, 37.3]]] } })
 const SHAPES: Shapes = { type: 'FeatureCollection', features: [shape('7904'), shape('A101'), shape('10-0512'), shape('510100.01')] }
 const settled = () => new Promise((resolve) => setTimeout(resolve, 0))
+const INDEXES = ['counties/index.json', 'nv/counties/index.json', 'az/counties/index.json']
 
 describe('the page before anything is typed', () => {
   beforeEach(() => {
@@ -101,7 +102,12 @@ describe('start', () => {
         'counties/index.json': indexOf(['43/95116', '43/95117']),
         'counties/43/streets/95116.json': SAN_JOSE,
         'counties/43/shapes/index.json': { 7904: '95116', A101: '95116', '10-0512': '95116', 510100.01: '95116' },
-        'counties/43/shapes/95116.json': SHAPES
+        'counties/43/shapes/95116.json': SHAPES,
+        'nv/counties/index.json': { '031': { name: 'Washoe County', zipcodes: ['89402'] } },
+        'az/counties/index.json': { 27: { name: 'Yuma County', zipcodes: ['85364'] } },
+        'nv/counties/031/streets/89402.json': { 'STATE ROUTE 28': [[1, 99, '0318110']] },
+        'nv/counties/031/shapes/index.json': { 8110: '89402' },
+        'nv/counties/031/shapes/89402.json': { type: 'FeatureCollection', features: [shape('8110')] }
       } as Record<string, unknown>)[url] ?? null))
     typed = '2501 Bambi Ln 95116'
     history.replaceState(null, '', '/')
@@ -129,6 +135,48 @@ describe('start', () => {
     })
   })
 
+  context('with an address in Nevada', () => {
+    beforeEach(() => { typed = '5 State Route 28, Crystal Bay, NV 89402' })
+
+    it('shows the precinct', () => {
+      expect(result()).toBe('8110: Washoe County')
+    })
+
+    it('shows it on the map', () => {
+      expect(map().classList).toContain('precinct')
+    })
+
+    it('links to it with its state', () => {
+      expect(copy().getAttribute('href')).toBe('/#nv-031-8110')
+    })
+  })
+
+  context('when the page opens with a link to a Nevada precinct', () => {
+    beforeEach(() => {
+      typed = ''
+      history.replaceState(null, '', '/#NV-031-8110')
+    })
+
+    it('fills in the box', () => {
+      expect(box().value).toBe('nv-031-8110')
+    })
+
+    it('shows the precinct', () => {
+      expect(result()).toBe('8110: Washoe County')
+    })
+  })
+
+  context("when another state's index is missing", () => {
+    beforeEach(() => {
+      const others = fetchFile.getMockImplementation() as (url: string) => Promise<unknown>
+      fetchFile.mockImplementation(async (url: string) => url === 'az/counties/index.json' ? reply(null) : others(url))
+    })
+
+    it('still finds a California precinct', () => {
+      expect(result()).toBe('7904: Santa Clara County')
+    })
+  })
+
   context('when the street ranges load', () => {
     it('disables Apply', () => {
       expect(applyButton().disabled).toBe(true)
@@ -143,7 +191,7 @@ describe('start', () => {
     })
 
     it('asks for the index, then only the file for that zip code', () => {
-      expect(fetchFile.mock.calls.map(([url]) => url)).toEqual(['counties/index.json', 'counties/43/streets/95116.json', 'counties/43/shapes/95116.json'])
+      expect(fetchFile.mock.calls.map(([url]) => url)).toEqual([...INDEXES, 'counties/43/streets/95116.json', 'counties/43/shapes/95116.json'])
     })
 
     it('never sends the street or house number', () => {
@@ -192,7 +240,7 @@ describe('start', () => {
     })
 
     it('fetches only the index and the file for that zip code', () => {
-      expect(fetchFile.mock.calls.map(([url]) => url)).toEqual(['counties/index.json', 'counties/43/streets/95116.json'])
+      expect(fetchFile.mock.calls.map(([url]) => url)).toEqual([...INDEXES, 'counties/43/streets/95116.json'])
     })
 
     it('keeps the cursor in the box when the list is pressed', () => {
@@ -212,7 +260,7 @@ describe('start', () => {
       })
 
       it('fetches nothing again', () => {
-        expect(fetchFile).toHaveBeenCalledTimes(2)
+        expect(fetchFile).toHaveBeenCalledTimes(INDEXES.length + 1)
       })
     })
 
@@ -459,7 +507,7 @@ describe('start', () => {
     })
 
     it('never asks for a file', () => {
-      expect(fetchFile.mock.calls.map(([url]) => url)).toEqual(['counties/index.json'])
+      expect(fetchFile.mock.calls.map(([url]) => url)).toEqual([...INDEXES])
     })
   })
 
@@ -802,7 +850,7 @@ describe('start', () => {
     })
 
     it('never asks for the street ranges', () => {
-      expect(fetchFile.mock.calls.map(([url]) => url)).toEqual(['counties/index.json', 'counties/43/shapes/index.json', 'counties/43/shapes/95116.json'])
+      expect(fetchFile.mock.calls.map(([url]) => url)).toEqual([...INDEXES, 'counties/43/shapes/index.json', 'counties/43/shapes/95116.json'])
     })
 
     context('when the visitor resets', () => {
