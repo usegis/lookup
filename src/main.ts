@@ -6,11 +6,10 @@ import type { Found, Shapes, Source } from 'precinct-lookup'
 
 export * from './disclaimer.ts'
 export type Env = Pick<typeof globalThis, 'document' | 'fetch'>
+import { HOME, STATES, folder } from './states.ts'
 
-// California's files are at counties/, as they always were; each other state's are in its own folder, like nv/counties/.
-const HOME = 'ca'
-const STATES = ['ca', 'nv', 'az']
-const folder = (state: string) => state === HOME ? 'counties' : `${state}/counties`
+// Every link names its state, as ca-41-44007, though a link without one still opens a home-state precinct.
+const linkTo = ({ county, number }: Pick<Found, 'county' | 'number'>) => `${county.includes('-') ? county : `${HOME}-${county}`}-${number}`
 
 const NO_SHAPES: Shapes = { type: 'FeatureCollection', features: [] }
 const TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'
@@ -110,8 +109,8 @@ export function start ({ document, fetch }: Env = globalThis): void {
     copy.hidden = true
     print.hidden = true
   }
-  const showCountyData = ({ county, number }: Found) => {
-    shownPrecinct = `${county}-${number}`
+  const showCountyData = (found: Found) => {
+    shownPrecinct = linkTo(found)
     disclaimer.href = `disclaimer.html#${shownPrecinct}`
     countyData.hidden = false
   }
@@ -136,7 +135,7 @@ export function start ({ document, fetch }: Env = globalThis): void {
     boost = L.geoJSON(inside, { style: BOOST, ...drawIn('boost') }).addTo(leaflet)
     outline = L.geoJSON(inside, { style: PRECINCT, ...drawIn('overlayPane') }).addTo(leaflet)
     fit()
-    copy.href = `${location.pathname}#${county}-${number}`
+    copy.href = `${location.pathname}#${linkTo({ county, number })}`
     copyLabel.textContent = 'Copy link'
     copy.hidden = Boolean(other)// a link names one precinct, so it would drop the other
     print.hidden = false
@@ -192,7 +191,7 @@ export function start ({ document, fetch }: Env = globalThis): void {
     hideSuggestions()
     const run = ++latest
     const typed = input.value.trim()
-    const link = parseLink(typed)
+    const link = parseLink(typed, HOME)
     result.textContent = ''
     hideMap()
     try {
@@ -243,7 +242,7 @@ export function start ({ document, fetch }: Env = globalThis): void {
   })
   // A printout names the address as plain text, and says when, from where, and whose data it is.
   const notePrint = () => {
-    addressLine.textContent = parseLink(applied) ? '' : applied
+    addressLine.textContent = parseLink(applied, HOME) ? '' : applied
     printNote.textContent = `Printed ${new Date().toLocaleDateString('en-CA')} from ${location.host} · County data and disclaimer: ` +
       `${location.host}/disclaimer.html#${shownPrecinct} · Precincts change between elections; confirm with the county elections office.`
   }
@@ -270,7 +269,7 @@ export function start ({ document, fetch }: Env = globalThis): void {
   })
   const openHash = () => {
     const id = location.hash.slice(1)
-    if (!parseLink(id)) return
+    if (!parseLink(id, HOME)) return
     input.value = id
     form.requestSubmit()
   }
