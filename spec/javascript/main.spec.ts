@@ -166,6 +166,17 @@ describe('start', () => {
     })
   })
 
+  context('when the page opens with a link to a California precinct', () => {
+    beforeEach(() => {
+      typed = ''
+      history.replaceState(null, '', '/#ca-43-7904')
+    })
+
+    it('keeps the state in the link', () => {
+      expect(location.hash).toBe('#ca-43-7904')
+    })
+  })
+
   context("when another state's index is missing", () => {
     beforeEach(() => {
       const others = fetchFile.getMockImplementation() as (url: string) => Promise<unknown>
@@ -841,7 +852,7 @@ describe('start', () => {
     })
 
     it('fills in the box', () => {
-      expect(box().value).toBe('43-7904')
+      expect(box().value).toBe('ca-43-7904')
     })
 
     it('shows the precinct', () => {
@@ -881,10 +892,10 @@ describe('start', () => {
     })
 
     context('when the visitor retypes the same link', () => {
-      justBeforeEach(() => { retype('43-7904') })
+      justBeforeEach(() => { retype('ca-43-7904') })
 
       it('keeps the URL', () => {
-        expect(location.hash).toBe('#43-7904')
+        expect(location.hash).toBe('#ca-43-7904')
       })
     })
   })
@@ -896,11 +907,11 @@ describe('start', () => {
     })
 
     it('shortens the box', () => {
-      expect(box().value).toBe('43-7904')
+      expect(box().value).toBe('ca-43-7904')
     })
 
     it('shortens the URL', () => {
-      expect(location.hash).toBe('#43-7904')
+      expect(location.hash).toBe('#ca-43-7904')
     })
   })
 
@@ -937,7 +948,7 @@ describe('start', () => {
     })
 
     it('puts it in the URL', () => {
-      expect(location.hash).toBe('#43-7904')
+      expect(location.hash).toBe('#ca-43-7904')
     })
   })
 
@@ -949,7 +960,7 @@ describe('start', () => {
     })
 
     it('puts it in the URL', () => {
-      expect(location.hash).toBe('#43-A101')
+      expect(location.hash).toBe('#ca-43-A101')
     })
   })
 
@@ -964,7 +975,7 @@ describe('start', () => {
     })
 
     it('keeps the URL', () => {
-      expect(location.hash).toBe('#43-10-0512')
+      expect(location.hash).toBe('#ca-43-10-0512')
     })
   })
 
@@ -979,7 +990,7 @@ describe('start', () => {
     })
 
     it('keeps the URL', () => {
-      expect(location.hash).toBe('#43-510100.01')
+      expect(location.hash).toBe('#ca-43-510100.01')
     })
   })
 
