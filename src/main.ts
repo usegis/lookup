@@ -200,7 +200,7 @@ export function start ({ document, fetch }: Env = globalThis): void {
       result.textContent = answer.text
       if (answer.found) {
         if (link) {
-          input.value = `${link.county}-${link.number}`
+          input.value = linkTo(link)
           history.replaceState(null, '', `#${input.value}`)
         }
         applied = input.value.trim()
