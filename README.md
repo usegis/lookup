@@ -21,9 +21,9 @@ County, Arizona.
 ## Use your own data
 
 The page reads California's files in `counties/`, next to `index.html`, and each other state's in its own folder,
-such as `nv/counties/`. California is the home state, so its links stay short, like `#41-44007`, while another state's
-start with the state, like `#nv-031-8110`. `HOME` and `STATES` at the top of `src/main.ts` set both. To run a copy for
-your own county:
+such as `nv/counties/`. Every link starts with its state, like `#ca-41-44007` or `#nv-031-8110`. California is the
+home state, so a link without one, like `#41-44007`, still opens a California precinct. `HOME` and `STATES` in
+`src/states.ts` set both. To run a copy for your own county:
 
 1. Copy this repo.
 2. In `.github/workflows/pages.yml`, change the step that adds the county files: download just your county's zip,
